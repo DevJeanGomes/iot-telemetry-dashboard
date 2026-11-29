@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Monitoramento IoT - ESP32</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 2rem; }
+        .card { background: #1e293b; padding: 1.5rem; border-radius: 10px; max-width: 600px; margin: auto; }
+        .status { font-size: 2rem; font-weight: bold; color: #38bdf8; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #334155; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Telemetria ESP32 - Tempo Real</h2>
+        <p>Status Atual: <span id="statusAtual" class="status">Aguardando...</span></p>
+        <p>Distância Sensor: <strong id="distAtual">--</strong> cm</p>
+        <table>
+            <thead><tr><th>Hora</th><th>Dispositivo</th><th>Distância</th><th>Status</th></tr></thead>
+            <tbody id="tabelaLogs"></tbody>
+        </table>
+    </div>
+    <script>
+        async function atualizar() {
+            const res = await fetch('/api/dados');
+            const dados = await res.json();
+            if (dados.length > 0) {
+                const ultimo = dados[dados.length - 1];
+                document.getElementById('statusAtual').innerText = ultimo.status;
+                document.getElementById('distAtual').innerText = ultimo.distancia_cm;
+                document.getElementById('tabelaLogs').innerHTML = dados.slice().reverse().map(d =>
+                    `<tr><td>${d.timestamp}</td><td>${d.dispositivo}</td><td>${d.distancia_cm} cm</td><td>${d.status}</td></tr>`
+                ).join('');
+            }
+        }
+        setInterval(atualizar, 2000);
+        atualizar();
+    </script>
+</body>
+</html>
